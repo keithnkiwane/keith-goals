@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keith | Goals</title>
+<meta name="description" content="Keith Nkiwane's business goals tracker.">
+<meta name="theme-color" content="#0B1F3A">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Goals">
+<style>
+  :root{--navy:#0B1F3A;--navy2:#10294B;--line:rgba(212,175,55,.22);--gold:#D4AF37;--gold2:#F1D98A;--text:#F5F3EC;--muted:#9FB0C7}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--navy);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif}
+  body{min-height:100vh;min-height:100dvh;background:radial-gradient(120% 60% at 50% -10%,#15335C 0%,var(--navy) 60%) fixed}
+  .app{max-width:440px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 2px 12px;border-bottom:1px solid var(--line)}
+  h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:28px;letter-spacing:.3px;line-height:1}
+  h1 .bar{color:var(--gold);margin:0 4px}
+  .date{margin-top:6px;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+  .editbtn{appearance:none;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;padding:0 16px;height:38px;font-size:14px;font-weight:600;letter-spacing:.4px;cursor:pointer}
+  body.editing .editbtn{background:var(--gold);color:var(--navy)}
+  .next{margin:14px 0 12px;padding:10px 14px;border-left:3px solid var(--gold);background:rgba(212,175,55,.08);border-radius:0 12px 12px 0;display:flex;align-items:center;gap:10px;min-height:46px}
+  .next .lbl{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold);font-weight:700;white-space:nowrap}
+  .next .val{font-size:15px;font-weight:500;flex:1;outline:none;min-width:0;word-break:break-word}
+  .next .val[contenteditable="true"]{border-bottom:1px dashed var(--gold)}
+  ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+  li.goal{background:linear-gradient(180deg,var(--navy2),#0E2444);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:11px 12px 12px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+  li.goal.done{border-color:rgba(212,175,55,.55)}
+  .row{display:flex;align-items:center;gap:10px}
+  .name{flex:1;font-size:15px;font-weight:600;line-height:1.25;min-width:0}
+  .count{font-variant-numeric:tabular-nums;font-size:14px;color:var(--gold2);font-weight:600;white-space:nowrap}
+  .btns{display:flex;gap:6px}
+  button.b{appearance:none;width:40px;height:40px;border-radius:11px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.06);color:var(--gold2);font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  button.b:active{background:rgba(212,175,55,.25)}
+  button.b:disabled{opacity:.3}
+  button.tick{width:44px}
+  button.tick.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+  .track{margin-top:9px;height:6px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+  .fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#B8912A,var(--gold2));transition:width .25s ease}
+  .note{margin-top:6px;font-size:12px;color:var(--muted)}
+  /* edit mode */
+  .ed{display:none;margin-top:10px;gap:8px;flex-wrap:wrap;align-items:center}
+  body.editing .ed{display:flex}
+  .ed input,.add input,.add select{background:#081830;border:1px solid rgba(212,175,55,.35);color:var(--text);border-radius:9px;height:40px;padding:0 10px;font-size:15px;min-width:0}
+  .ed .en{flex:1 1 100%}
+  .ed .enote{flex:1 1 100%}
+  .ed .et{width:90px}
+  .ed label{font-size:12px;color:var(--muted)}
+  .ed .del{margin-left:auto;appearance:none;border:1px solid rgba(255,120,120,.5);background:transparent;color:#FF9A9A;border-radius:9px;height:40px;padding:0 14px;font-size:14px;cursor:pointer}
+  body.editing .btns{display:none}
+  .add{display:none;margin-top:12px;padding:12px;border:1px dashed rgba(212,175,55,.45);border-radius:14px;gap:8px;flex-wrap:wrap}
+  body.editing .add{display:flex}
+  .add input[type=text]{flex:1 1 100%}
+  .add select{flex:1}
+  .add .go{appearance:none;background:var(--gold);color:var(--navy);border:0;border-radius:9px;height:40px;padding:0 18px;font-weight:700;font-size:14px;cursor:pointer}
+  footer{margin-top:12px;text-align:center;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:rgba(159,176,199,.6)}
+  @media (max-height:700px){li.goal{padding:9px 12px 10px}.app{padding-top:calc(env(safe-area-inset-top) + 12px)}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div>
+      <h1>Keith <span class="bar">|</span> Goals</h1>
+      <div class="date" id="date"></div>
+    </div>
+    <button class="editbtn" id="edit" type="button">Edit</button>
+  </header>
+
+  <section class="next">
+    <span class="lbl">Next move</span>
+    <span class="val" id="next"></span>
+  </section>
+
+  <ul id="list"></ul>
+
+  <div class="add" id="add">
+    <input type="text" id="an" placeholder="New goal name" maxlength="80">
+    <select id="at"><option value="count">Counter (+/−)</option><option value="tick">Tick</option></select>
+    <input type="number" id="atarget" min="1" value="1" style="width:80px" aria-label="Target">
+    <button class="go" id="ago" type="button">Add</button>
+  </div>
+
+  <footer id="foot"></footer>
+</main>
+
+<script>
+(function(){
+  var KEY = "keith-goals-v1";
+  var DEFAULTS = {
+    next: "Sun Dec 20: send applications",
+    goals: [
+      {id:"cf10", name:"ClientForge clients", type:"count", current:0, target:10, note:"10 clients = $790/mo"},
+      {id:"cf3k", name:"ClientForge clients for $3k/month", type:"count", current:0, target:38, note:""},
+      {id:"leak", name:"First paid leak check (LeakGuard / KYCGuard)", type:"count", current:0, target:1, note:""},
+      {id:"apps", name:"Tailored job applications this month", type:"count", current:0, target:15, note:""},
+      {id:"payo", name:"Payoneer verified", type:"tick", current:0, target:1, note:""},
+      {id:"laptop", name:"First laptop", type:"tick", current:0, target:1, note:""}
+    ]
+  };
+  function load(){
+    try{ var s = JSON.parse(localStorage.getItem(KEY)); if(s && Array.isArray(s.goals)) return s; }catch(e){}
+    return JSON.parse(JSON.stringify(DEFAULTS));
+  }
+  var state = load();
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+  var editing = false;
+  var $ = function(id){ return document.getElementById(id); };
+  var list = $("list"), nextEl = $("next");
+
+  function fmtDate(){
+    var d = new Date();
+    return d.toLocaleDateString(undefined,{weekday:"long", day:"numeric", month:"long", year:"numeric"});
+  }
+  $("date").textContent = fmtDate();
+
+  function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+  function clamp(g){ g.target = Math.max(1, parseInt(g.target,10)||1); g.current = Math.min(g.target, Math.max(0, parseInt(g.current,10)||0)); }
+
+  function render(){
+    nextEl.textContent = state.next || "";
+    list.innerHTML = "";
+    var doneCount = 0;
+    state.goals.forEach(function(g, i){
+      clamp(g);
+      var done = g.current >= g.target; if(done) doneCount++;
+      var li = el("li","goal"+(done?" done":""));
+      var row = el("div","row");
+      row.appendChild(el("div","name", g.name));
+      if(g.type==="count") row.appendChild(el("div","count", g.current+" / "+g.target));
+      var btns = el("div","btns");
+      if(g.type==="count"){
+        var minus = el("button","b","−"); minus.type="button"; minus.setAttribute("aria-label","Decrease "+g.name);
+        minus.disabled = g.current<=0;
+        minus.onclick = function(){ g.current--; save(); render(); };
+        var plus = el("button","b","+"); plus.type="button"; plus.setAttribute("aria-label","Increase "+g.name);
+        plus.disabled = g.current>=g.target;
+        plus.onclick = function(){ g.current++; save(); render(); };
+        btns.appendChild(minus); btns.appendChild(plus);
+      } else {
+        var t = el("button","b tick"+(done?" on":""), done?"✓":""); t.type="button";
+        t.setAttribute("aria-label","Toggle "+g.name); t.setAttribute("aria-pressed", done?"true":"false");
+        t.onclick = function(){ g.current = done?0:1; save(); render(); };
+        btns.appendChild(t);
+      }
+      row.appendChild(btns);
+      li.appendChild(row);
+      var track = el("div","track"); var fill = el("div","fill");
+      fill.style.width = Math.round(100*g.current/g.target)+"%";
+      track.appendChild(fill); li.appendChild(track);
+      if(g.note) li.appendChild(el("div","note", g.note));
+
+      var ed = el("div","ed");
+      var en = el("input","en"); en.type="text"; en.value=g.name; en.maxLength=80; en.setAttribute("aria-label","Goal name");
+      en.oninput = function(){ g.name = en.value; save(); row.querySelector(".name").textContent = g.name; };
+      ed.appendChild(en);
+      var enote = el("input","enote"); enote.type="text"; enote.value=g.note||""; enote.placeholder="Note (optional)"; enote.maxLength=80;
+      enote.oninput = function(){ g.note = enote.value; save(); };
+      enote.onchange = function(){ render(); };
+      ed.appendChild(enote);
+      if(g.type==="count"){
+        ed.appendChild(el("label","","Target"));
+        var et = el("input","et"); et.type="number"; et.min="1"; et.value=g.target;
+        et.onchange = function(){ g.target = et.value; clamp(g); save(); render(); };
+        ed.appendChild(et);
+      }
+      var del = el("button","del","Delete"); del.type="button";
+      del.onclick = function(){ if(confirm('Delete "'+g.name+'"?')){ state.goals.splice(i,1); save(); render(); } };
+      ed.appendChild(del);
+      li.appendChild(ed);
+      list.appendChild(li);
+    });
+    $("foot").textContent = state.goals.length ? doneCount+" of "+state.goals.length+" goals done" : "No goals yet. Tap Edit to add one.";
+  }
+
+  nextEl.addEventListener("blur", function(){ state.next = nextEl.textContent.trim(); save(); });
+  nextEl.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); nextEl.blur(); } });
+
+  $("edit").onclick = function(){
+    editing = !editing;
+    document.body.classList.toggle("editing", editing);
+    $("edit").textContent = editing ? "Done" : "Edit";
+    nextEl.contentEditable = editing ? "true" : "false";
+    if(!editing){ state.next = nextEl.textContent.trim(); save(); render(); }
+  };
+
+  $("at").onchange = function(){ $("atarget").style.display = this.value==="tick" ? "none" : ""; };
+  $("ago").onclick = function(){
+    var name = $("an").value.trim(); if(!name) { $("an").focus(); return; }
+    var type = $("at").value;
+    state.goals.push({id:"g"+Date.now(), name:name, type:type, current:0, target: type==="tick"?1:(parseInt($("atarget").value,10)||1), note:""});
+    $("an").value=""; save(); render();
+  };
+
+  // refresh the date if the app stays open past midnight
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) $("date").textContent = fmtDate(); });
+  render();
+})();
+</script>
+</body>
+</html>
